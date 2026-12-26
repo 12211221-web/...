@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#050607">
+<title>DON'T CHOOSE WRONG</title>
+<style>
+:root{--red:#8b1717;--dim:#7d8581;--bg:#050607}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#c5c8c4;font-family:Consolas,Monaco,monospace}
+body:before{content:"";position:fixed;inset:-30%;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 48% 52%,#1b2020 0%,#0b0e0f 35%,#030405 72%);animation:breath 12s ease-in-out infinite alternate}
+body:after{content:"";position:fixed;inset:0;z-index:5;pointer-events:none;opacity:.17;background:repeating-linear-gradient(0deg,transparent 0 2px,#cbd1cb 3px,transparent 4px);mix-blend-mode:screen}
+@keyframes breath{to{transform:scale(1.12);filter:brightness(.65)}}
+.grain{position:fixed;inset:-50%;z-index:4;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");animation:noise .22s steps(2) infinite}
+@keyframes noise{0%{transform:translate(0,0)}25%{transform:translate(2%,-1%)}50%{transform:translate(-1%,2%)}75%{transform:translate(1%,1%)}100%{transform:translate(-2%,-1%)}}
+#field{position:fixed;inset:0;z-index:2}
+button.choice{position:absolute;width:clamp(25px,3.2vw,39px);height:clamp(25px,3.2vw,39px);padding:0;border:1px solid #59605c;background:rgba(5,8,8,.7);color:#929994;font:10px Consolas,monospace;cursor:pointer;transform:translate(-50%,-50%);transition:background .15s,border-color .15s,color .15s,box-shadow .15s;box-shadow:0 0 9px #0008}
+button.choice:hover{border-color:#b5b9b4;color:#e2e4df;background:#242a29;box-shadow:0 0 12px #aab5aa44}
+button.choice:focus-visible{outline:1px solid #ddd}
+#veil{display:none;position:fixed;inset:0;z-index:20;background:#000}
+#veil.show{display:block}
+@media(max-width:600px){button.choice{width:25px;height:25px;font-size:8px}}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<main id="field"></main>
+<div id="veil"></div>
+<audio id="ambience" src="ambience.m4a" preload="auto"></audio>
+<script>
+(()=>{
+ const field=document.getElementById('field'), audio=document.getElementById('ambience');
+ const veil=document.getElementById('veil');
+ const CORRECT=21; let started=false, locked=false;
+ function terminate(){locked=true;veil.classList.add('show');try{window.close();}catch(e){}setTimeout(()=>{try{window.close();}catch(e){}},100);}
+ // Stable shuffled layout: each button is numbered, but its screen position changes on reload.
+ const points=[];
+ for(let i=1;i<=100;i++) points.push(i);
+ for(let i=points.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[points[i],points[j]]=[points[j],points[i]];}
+ const cols=10, rows=10;
+ points.forEach((number,index)=>{
+   const b=document.createElement('button'); b.className='choice'; b.type='button';
+   b.textContent=String(number).padStart(2,'0'); b.setAttribute('aria-label','Кнопка '+number);
+   const col=index%cols,row=Math.floor(index/cols);
+   // Spread across nearly the whole screen, with a little controlled irregularity.
+   const x=5.5+col*(89/9)+(Math.random()-.5)*3.2;
+   const y=13+row*(75/9)+(Math.random()-.5)*3.8;
+   b.style.left=Math.max(2,Math.min(98,x))+'%'; b.style.top=Math.max(10,Math.min(91,y))+'%';
+   b.addEventListener('click',async()=>{
+     if(locked)return;
+     if(!started){started=true;audio.volume=.72;audio.play().catch(()=>{});}
+     if(number===CORRECT){locked=true;b.style.borderColor='#9b2424';b.style.color='#e5b0b0';b.style.boxShadow='0 0 24px #8b171788';setTimeout(()=>{location.href='../level3/';},850);}
+     else{terminate();}
+   });
+   field.appendChild(b);
+ });
+ audio.addEventListener('ended',terminate);
+})();
+</script>
+</body>
+</html>
