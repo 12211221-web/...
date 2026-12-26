@@ -8,13 +8,23 @@
 <title>DON'T CHOOSE WRONG</title>
 <style>
 :root{--red:#8b1717;--dim:#7d8581;--bg:#050607}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#c5c8c4;font-family:Consolas,Monaco,monospace}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:#c5c8c4;font-family:Consolas,Monaco,monospace;cursor:none}
 body:before{content:"";position:fixed;inset:-30%;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 48% 52%,#1b2020 0%,#0b0e0f 35%,#030405 72%);animation:breath 12s ease-in-out infinite alternate}
 body:after{content:"";position:fixed;inset:0;z-index:5;pointer-events:none;opacity:.17;background:repeating-linear-gradient(0deg,transparent 0 2px,#cbd1cb 3px,transparent 4px);mix-blend-mode:screen}
 @keyframes breath{to{transform:scale(1.12);filter:brightness(.65)}}
 .grain{position:fixed;inset:-50%;z-index:4;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");animation:noise .22s steps(2) infinite}
 @keyframes noise{0%{transform:translate(0,0)}25%{transform:translate(2%,-1%)}50%{transform:translate(-1%,2%)}75%{transform:translate(1%,1%)}100%{transform:translate(-2%,-1%)}}
 #field{position:fixed;inset:0;z-index:2}
+#darkness{position:fixed;inset:0;z-index:8;pointer-events:none;--x:50vw;--y:50vh;
+ background:radial-gradient(circle 132px at var(--x) var(--y),
+ transparent 0 48px,rgba(0,0,0,.16) 72px,rgba(0,0,0,.72) 102px,#000 132px);
+ animation:lampFlicker 7.3s infinite steps(1,end)}
+#lamp{position:fixed;inset:0;z-index:9;pointer-events:none;--x:50vw;--y:50vh;
+ background:radial-gradient(circle 118px at var(--x) var(--y),
+ rgba(205,218,194,.12) 0,rgba(174,190,168,.07) 42px,rgba(130,148,132,.025) 78px,transparent 118px);
+ animation:lampPulse 5.8s ease-in-out infinite}
+@keyframes lampFlicker{0%,18%,20%,61%,63%,100%{opacity:1}19%,62%{opacity:.76}82%{opacity:.9}83%{opacity:.58}84%{opacity:1}}
+@keyframes lampPulse{0%,100%{filter:brightness(1)}48%{filter:brightness(.82)}50%{filter:brightness(1.12)}51%{filter:brightness(.72)}53%{filter:brightness(1)}}
 button.choice{position:absolute;width:clamp(25px,3.2vw,39px);height:clamp(25px,3.2vw,39px);padding:0;border:1px solid #59605c;background:rgba(5,8,8,.7);color:#929994;font:10px Consolas,monospace;cursor:pointer;transform:translate(-50%,-50%);transition:background .15s,border-color .15s,color .15s,box-shadow .15s;box-shadow:0 0 9px #0008}
 button.choice:hover{border-color:#b5b9b4;color:#e2e4df;background:#242a29;box-shadow:0 0 12px #aab5aa44}
 button.choice:focus-visible{outline:1px solid #ddd}
@@ -26,12 +36,24 @@ button.choice:focus-visible{outline:1px solid #ddd}
 <body>
 <div class="grain"></div>
 <main id="field"></main>
+<div id="darkness"></div>
+<div id="lamp"></div>
 <div id="veil"></div>
 <audio id="ambience" src="ambience.m4a" preload="auto"></audio>
 <script>
 (()=>{
  const field=document.getElementById('field'), audio=document.getElementById('ambience');
  const veil=document.getElementById('veil');
+ const darkness=document.getElementById('darkness'), lamp=document.getElementById('lamp');
+ function moveLight(x,y){
+   const px=x+'px', py=y+'px';
+   darkness.style.setProperty('--x',px); darkness.style.setProperty('--y',py);
+   lamp.style.setProperty('--x',px); lamp.style.setProperty('--y',py);
+ }
+ moveLight(innerWidth/2,innerHeight/2);
+ window.addEventListener('pointermove',e=>moveLight(e.clientX,e.clientY),{passive:true});
+ window.addEventListener('pointerdown',e=>moveLight(e.clientX,e.clientY),{passive:true});
+ window.addEventListener('touchmove',e=>{if(e.touches.length)moveLight(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
  const CORRECT=21; let started=false, locked=false;
  function terminate(){locked=true;veil.classList.add('show');try{window.close();}catch(e){}setTimeout(()=>{try{window.close();}catch(e){}},100);}
  // Stable shuffled layout: each button is numbered, but its screen position changes on reload.
